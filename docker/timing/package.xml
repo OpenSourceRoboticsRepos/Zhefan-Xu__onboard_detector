@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>osrr_timing</name>
+  <version>0.1.0</version>
+  <description>Time per module of onboard_detector, measured from outside</description>
+  <maintainer email="noreply@example.com">replication</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>onboard_detector</depend>
+  <depend>rosbag</depend>
+</package>

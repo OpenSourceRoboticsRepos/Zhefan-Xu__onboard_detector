@@ -1,0 +1,30 @@
+CRITERION - Zhefan-Xu/onboard_detector @ 4b4be99 - written 2026-12-29, before the build and before any run
+Scenes, noise, walkers and metrics are OURS; the paper's OptiTrack flights are not released.
+So the best possible result is `partial`, whatever the numbers.
+
+TEST 1 (main, synthetic). Unchanged detector_node, unchanged cfg/detector_param.yaml, YOLO off.
+Six 20 s sequences, 640x480, 30 Hz: s1-s3 fixed camera, s4-s6 moving camera, with 1/2/3 walkers, seeds 1-6,
+2-3 static objects each (pillar, person-sized box, crate). s7: moving camera, no walker, seed 7 (reported apart).
+Output judged: /onboard_detector/dynamic_bboxes, every message; its time is the stamp of the
+/onboard_detector/velocity_visualizaton message of the same callback; truth is interpolated to that time (latency counts).
+Matching: greedy one-to-one, nearest first, horizontal centre distance <= 0.60 m, to any walker.
+Pooled over s1-s6:
+  position error  = mean horizontal centre distance of matched boxes      <= 0.20 m   (paper 0.11)
+  velocity error  = mean norm of (vx,vy) difference of matched boxes      <= 0.35 m/s (paper 0.23)
+  false positives = unmatched dynamic boxes / all dynamic boxes           <= 10 %     (paper 3.7 %)
+  recall (not in the paper) = evaluable walker instants with a match      >= 50 %
+    evaluable: camera depth 1.5-4.0 m, bearing <= 35 deg, >= 70 % of silhouette visible, speed >= 0.15 m/s,
+    more than 1 s after the start.
+PASS = all four. The default demo (one 10 s scene, moving camera, 1 walker, seed 11) uses the same four limits.
+Integrity: callbacks seen / expected (duration/0.033) >= 0.95 in each sequence, else replay slower and rerun.
+
+TEST 2 (real data). Bonn RGB-D Dynamic, rgbd_bonn_person_tracking, complete (TUM's robots.txt refuses AI clients).
+Own yaml copy: intrinsics, camera-to-body, topics. YOLO off. No people truth exists. Proxy: the released YOLO weights
+run offline on each colour image (their threshold 0.65).
+  dynamic boxes whose projected centre is inside a YOLO person box (enlarged 10 %) >= 70 % of those in frames
+  where YOLO sees a person. Descriptive, not a paper number.
+
+TEST 3 (YOLO-MAD). Released weights, repository test image: the drawn boxes agree with the tracked result.png
+(same classes, by eye). With the node on the Bonn sequence: descriptive only.
+
+TIMING: per module, own harness, CPU, load noted. No threshold.
